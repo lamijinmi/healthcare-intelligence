@@ -1,6 +1,7 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
+import { BarList } from "@/components/charts/simple";
 import { Chips, Segmented } from "@/components/ui/controls";
 import { apiGet } from "@/lib/api";
 
@@ -178,6 +179,18 @@ describe("controls", () => {
     render(<Chips label="Status" value={["RECRUITING"]} onChange={onChange} options={[{ value: "RECRUITING", label: "Recruiting" }, { value: "COMPLETED", label: "Completed" }]} />);
     await user.click(screen.getByRole("button", { name: /Completed/ }));
     expect(onChange).toHaveBeenCalledWith(["RECRUITING", "COMPLETED"]);
+  });
+});
+
+describe("BarList", () => {
+  it("gives every row the same columns, so a shorter number can't stretch its bar", () => {
+    render(<BarList label="Rates" rows={[{ id: "a", label: "Bryan", value: 10 }, { id: "b", label: "Forsyth", value: 9.9 }]} />);
+    const list = screen.getByRole("list", { name: "Rates" });
+    expect(list.style.gridTemplateColumns).toContain("1fr");
+    for (const row of within(list).getAllByRole("listitem")) {
+      expect(row).toHaveClass("grid-cols-subgrid");
+      expect(row.style.gridTemplateColumns).toBe("");
+    }
   });
 });
 

@@ -226,6 +226,11 @@ class TestExportsAndAssistant:
         error(api.post("/api/export/csv", json={**base, "filename": "../../etc/passwd"}), 422)
         error(api.post("/api/export/csv", json={**base, "filename": "ok", "dataset_keys": ["not_a_dataset"]}), 400)
 
+    def test_a_tiny_request_cannot_ask_for_a_huge_file(self, api):
+        """Empty rows cost the sender 3 bytes each but the server a cell per column."""
+        body = {"columns": [{"key": f"c{i}", "label": f"c{i}"} for i in range(200)], "rows": [{}] * 751}
+        assert "150,000 cells" in error(api.post("/api/export/xlsx", json=body), 400)["message"]
+
     def test_assistant_without_key_reports_unavailable(self, api):
         assert ok(api.get("/api/assistant/status"))["data"]["narrative_enabled"] is False
         error(api.post("/api/assistant/ask", json={"question": "How many hospitals are in Georgia?"}), 503)

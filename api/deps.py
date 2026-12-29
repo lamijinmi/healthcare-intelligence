@@ -28,6 +28,8 @@ class ApiState:
     refresh_lock: threading.Lock = field(default_factory=threading.Lock)
     # A model keeps every core busy for seconds, so more than two at once would time out together.
     lab_slots: threading.Semaphore = field(default_factory=lambda: threading.BoundedSemaphore(2))
+    # A full-size spreadsheet takes about 85 MB while it is built.
+    export_slots: threading.Semaphore = field(default_factory=lambda: threading.BoundedSemaphore(3))
 
 
 class TtlCache:

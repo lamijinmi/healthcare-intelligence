@@ -73,9 +73,9 @@ export function BarList({
 }) {
   const top = max ?? Math.max(1, ...rows.map((r) => r.value));
   return (
-    <ul className="flex flex-col gap-1.5" aria-label={label}>
+    <ul className="grid gap-x-3 gap-y-1.5" style={{ gridTemplateColumns: `minmax(7rem, ${labelWidth}) 1fr auto` }} aria-label={label}>
       {rows.map((r) => (
-        <li key={r.id} className="grid items-center gap-3 text-caption" style={{ gridTemplateColumns: `minmax(7rem, ${labelWidth}) 1fr auto` }}>
+        <li key={r.id} className="col-span-full grid grid-cols-subgrid items-center text-caption">
           <span className="truncate text-text" title={r.label}>
             {r.label}
           </span>

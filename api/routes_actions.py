@@ -25,7 +25,7 @@ from services.sources.clinicaltrials import PHASES, STATUSES, TrialSearch
 log = logging.getLogger(__name__)
 router = APIRouter(prefix="/api")
 Api = Annotated[ApiState, Depends(state)]
-MAX_EXPORT_ROWS = 250_000
+MAX_EXPORT_CELLS = 150_000  # the largest real one, every Lab measure for every county, is 141,480
 
 
 # ----------------------------------------------------------------- trials
@@ -266,7 +266,7 @@ class ExportColumn(BaseModel):
 class ExportBody(BaseModel):
     filename: str = Field("export", max_length=80, pattern=r"^[A-Za-z0-9_\-]+$")
     columns: list[ExportColumn] = Field(min_length=1, max_length=200)
-    rows: list[dict[str, Any]] = Field(max_length=MAX_EXPORT_ROWS)
+    rows: list[dict[str, Any]] = Field(max_length=MAX_EXPORT_CELLS)
     dataset_keys: list[str] = Field(default_factory=list, max_length=12)
     notes: list[str] = Field(default_factory=list, max_length=20)
 
@@ -284,20 +284,30 @@ def export(api: Api, fmt: Literal["csv", "xlsx"], body: ExportBody) -> Response:
     unknown = [k for k in body.dataset_keys if k not in api.specs]
     if unknown:
         raise repo.QueryError(f"Unknown dataset keys: {unknown}")
-    frame = _export_frame(body)
-    if fmt == "csv":
-        content, media = to_csv_bytes(frame), "text/csv; charset=utf-8"
-    else:
-        cites = [
-            SourceCitation(
-                c["title"], c["dataset_id"], c["landing_page"], c["period"], str(c["retrieved_at"] or "")[:10]
-            )
-            for c in provenance(api, *body.dataset_keys)
-        ]
-        content = to_excel_bytes({"data": frame}, cites, body.notes)
-        media = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    if len(body.rows) * len(body.columns) > MAX_EXPORT_CELLS:
+        raise repo.QueryError(f"That table is over {MAX_EXPORT_CELLS:,} cells. Pick fewer measures or one state.")
+    if not api.export_slots.acquire(timeout=10):
+        raise HTTPException(status_code=503, detail="Too many downloads at once. Try again in a minute.")
+    try:
+        content, media = _export_file(api, fmt, body)
+    finally:
+        api.export_slots.release()
     return Response(
         content, media_type=media, headers={"Content-Disposition": f'attachment; filename="{body.filename}.{fmt}"'}
+    )
+
+
+def _export_file(api: ApiState, fmt: str, body: ExportBody) -> tuple[bytes, str]:
+    frame = _export_frame(body)
+    if fmt == "csv":
+        return to_csv_bytes(frame), "text/csv; charset=utf-8"
+    cites = [
+        SourceCitation(c["title"], c["dataset_id"], c["landing_page"], c["period"], str(c["retrieved_at"] or "")[:10])
+        for c in provenance(api, *body.dataset_keys)
+    ]
+    return (
+        to_excel_bytes({"data": frame}, cites, body.notes),
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
     )
 
 

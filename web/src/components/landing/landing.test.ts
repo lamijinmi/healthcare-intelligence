@@ -1,7 +1,7 @@
 import { textOn } from "@/lib/chart";
 import { placeName, STATES, unpublishedStates } from "@/lib/geo";
 
-import { compareCounties } from "./landing";
+import { compareCounties, extremes } from "./landing";
 
 type Place = Parameters<typeof compareCounties>[0];
 const place = (county_fips: string, name: string, value: number, low_ci: number, high_ci: number) => ({ county_fips, place: name, value, low_ci, high_ci }) as Place;
@@ -53,5 +53,21 @@ describe("textOn", () => {
     expect(textOn([242, 242, 242])).toBe("#000000");
     expect(textOn([168, 18, 74])).toBe("#ffffff");
     expect(textOn([20, 76, 156])).toBe("#ffffff");
+  });
+});
+
+describe("extremes", () => {
+  const counties = Array.from({ length: 12 }, (_, i) => ({ id: `c${i}`, label: `County ${i}`, value: i + 1 }));
+
+  it("keeps the five highest and five lowest, with the U.S. rate in its place", () => {
+    expect(extremes(counties, 6.5).map((r) => r.value)).toEqual([12, 11, 10, 9, 8, 6.5, 5, 4, 3, 2, 1]);
+  });
+
+  it("puts the U.S. first when every county is lower", () => {
+    expect(extremes(counties, 20)[0]).toMatchObject({ id: "us", value: 20 });
+  });
+
+  it("shows each county once in a small state", () => {
+    expect(extremes(counties.slice(0, 3), null).map((r) => r.id)).toEqual(["c2", "c1", "c0"]);
   });
 });

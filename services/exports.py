@@ -73,16 +73,20 @@ class PdfReport:
 _FORMULA_PREFIXES = ("=", "+", "-", "@", "\t", "\r")
 
 
+def _as_text(value: object) -> object:
+    return f"'{value}" if isinstance(value, str) and value.startswith(_FORMULA_PREFIXES) else value
+
+
 def neutralize_formulas(frame: pd.DataFrame) -> pd.DataFrame:
-    """Prefix text cells that a spreadsheet would execute as a formula (CSV/formula injection).
+    """Prefix column names and text cells that a spreadsheet would execute as a formula (CSV/formula injection).
 
     Upstream text (sponsor names, titles, facility names) is untrusted; a value such as
     '=HYPERLINK(...)' must open as text. Numeric columns are untouched.
     """
-    out = frame.copy()
+    out = frame.rename(columns=_as_text)
     for col in out.columns:
         if out[col].dtype == object or pd.api.types.is_string_dtype(out[col]):
-            out[col] = out[col].map(lambda v: f"'{v}" if isinstance(v, str) and v.startswith(_FORMULA_PREFIXES) else v)
+            out[col] = out[col].map(_as_text)
     return out
 
 

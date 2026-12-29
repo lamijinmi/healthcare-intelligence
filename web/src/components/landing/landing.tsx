@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { Fragment, useMemo, useState, type ReactNode } from "react";
 
-import { CountyBarcode } from "@/components/charts/barcode";
+import { Choropleth } from "@/components/charts/choropleth";
+import { BarList, type BarRow } from "@/components/charts/simple";
 import { CountyLabel, useCountyProfile } from "@/components/data/facts-label";
 import { ErrorState, LoadingBlock } from "@/components/data/panel";
 import { SourceLabel, sourceName } from "@/components/data/record";
@@ -12,10 +13,11 @@ import { useMissingData } from "@/components/shell/needs-data";
 import { Wordmark } from "@/components/shell/wordmark";
 import { Select } from "@/components/ui/controls";
 import { apiGet } from "@/lib/api";
+import { chart } from "@/lib/chart";
 import { fmtMoney, fmtNum, fmtPct, median } from "@/lib/format";
 import { geoName, placeName, STATES, unpublishedStates } from "@/lib/geo";
 import { describeSearch, parseSearchParams } from "@/lib/trials";
-import type { CountyValue, Overview, SourceRecord, TrialSearchRecord } from "@/lib/types";
+import type { CountyValue, GeoJson, Overview, SourceRecord, TrialSearchRecord } from "@/lib/types";
 import { useApi } from "@/lib/use-api";
 
 import { CountyPicker, type Place } from "./county-picker";
@@ -105,15 +107,25 @@ function Compare({ noData }: { noData: boolean }) {
   );
 }
 
+/** The five highest and five lowest counties, or all of them in a small state, with the U.S. rate in its place. */
+export function extremes(counties: BarRow[], us: number | null | undefined): BarRow[] {
+  const sorted = [...counties].sort((a, b) => b.value - a.value);
+  const picked = sorted.length > 10 ? [...sorted.slice(0, 5), ...sorted.slice(-5)] : sorted;
+  return us == null ? picked : [...picked, { id: "us", label: "United States", value: us, color: chart.reference }].sort((a, b) => b.value - a.value);
+}
+
 function EveryCounty({ state, onState }: { state: string; onState: (st: string) => void }) {
   const [measureId, setMeasureId] = useState("DIABETES");
   const counties = useCounties(measureId);
   const measure = MEASURES.find((m) => m.value === measureId)?.label ?? "";
-  const rows = useMemo(
-    () => (counties.data?.data ?? []).filter((c) => c.value != null).map((c) => ({ id: c.county_fips, label: placeName(c.county_fips, c.county_name), group: c.state_abbr, value: c.value as number })),
-    [counties.data],
+  const shapes = useApi<GeoJson>(`geo:counties:${state}`, (s) => apiGet(`/api/geo/counties/${state}`, undefined, s));
+  const published = useMemo(() => (counties.data?.data ?? []).filter((c) => c.value != null), [counties.data]);
+  const mine = useMemo(
+    () => published.filter((c) => c.state_abbr === state).map((c) => ({ id: c.county_fips, label: placeName(c.county_fips, c.county_name), value: c.value as number })),
+    [published, state],
   );
-  const mine = rows.filter((r) => r.group === state).map((r) => r.value);
+  const values = useMemo(() => new Map(mine.map((c) => [c.id, c.value])), [mine]);
+  const name = geoName(state);
   const us = (counties.data?.meta.summary as { us_modeled?: number | null } | undefined)?.us_modeled;
   return (
     <section aria-label={`${measure} by county`}>
@@ -127,15 +139,37 @@ function EveryCounty({ state, onState }: { state: string; onState: (st: string) 
       <div className="mt-10">
         {counties.error ? (
           <ErrorState error={counties.error} onRetry={counties.reload} />
-        ) : !rows.length ? (
+        ) : !published.length ? (
           <LoadingBlock rows={6} />
         ) : (
           <>
-            <CountyBarcode rows={rows} focusGroup={state} reference={us != null ? { value: us, label: `U.S. ${fmtPct(us)}` } : null} height={220} label={`${measure} by county`} />
-            <p className="mt-4 max-w-[60ch]">
-              Each line is one of {fmtNum(rows.length)} counties, placed by the share of adults affected. The tall pink ones are in {geoName(state)}
-              {mine.length ? `, where the middle county sits at ${fmtPct(median(mine))}` : ", which has no published counties for this measure"}. Point at a line to see which county it is. {unpublishedStates(rows.map((r) => r.group))}
-            </p>
+            {mine.length ? (
+              <div className="grid gap-x-12 gap-y-10 lg:grid-cols-2">
+                <div>
+                  <h3 className="mb-4 text-xl">Where it’s common in {name}</h3>
+                  {shapes.data ? (
+                    <Choropleth geojson={shapes.data.data} values={values} format={(v) => fmtPct(v)} legendTitle="Share of adults" label={`Map of ${measure.toLowerCase()} by county in ${name}. The chart next to it gives the highest and lowest counties.`} />
+                  ) : shapes.error ? (
+                    <ErrorState error={shapes.error} onRetry={shapes.reload} />
+                  ) : (
+                    <LoadingBlock rows={6} />
+                  )}
+                </div>
+                <div>
+                  <h3 className="mb-4 text-xl">{mine.length > 10 ? "The five highest and five lowest counties" : "Every county, highest first"}</h3>
+                  <BarList rows={extremes(mine, us)} label={`${measure} in ${name} counties and the United States`} labelWidth="9rem" format={(v) => fmtPct(v)} />
+                  <p className="mt-6">
+                    {mine.length > 2 ? `The middle county in ${name} is at ${fmtPct(median(mine.map((c) => c.value)))}. ` : null}
+                    <Link href={`/workspace/public-health?state=${state}&measure=${measureId}&estimate=CrdPrv`} className="font-black underline underline-offset-4 hover:text-accent">
+                      See every county in {name}
+                    </Link>
+                  </p>
+                </div>
+              </div>
+            ) : (
+              <p>{name} has no published counties for this measure.</p>
+            )}
+            <p className="mt-6 max-w-[60ch]">{unpublishedStates(published.map((c) => c.state_abbr), measure.toLowerCase())}</p>
             <SourceLabel sources={counties.data?.meta.sources} />
           </>
         )}
