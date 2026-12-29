@@ -17,8 +17,9 @@ when the agency last updated it. If a source is down, the app keeps the last goo
 
 ## Run it
 
-You need Python 3.12 or newer and Node.js 20.9 or newer. No API keys. These commands are for Windows. On macOS or Linux,
-use `python3` instead of `py`, and `.venv/bin/python` instead of `.venv\Scripts\python.exe`.
+You need Python 3.12 or newer and Node.js 24, or 22.13 and later in version 22. No API keys. These commands are for
+Windows. On macOS or Linux, use `python3` instead of `py`, and `.venv/bin/python` instead of
+`.venv\Scripts\python.exe`.
 
 **1. Set up Python and download the data.** The download is about 450,000 rows and takes 5 to 8 minutes.
 
@@ -65,8 +66,8 @@ Everything in `.env` is optional. Copy `.env.example` if you want to change some
 ## Put it online
 
 The [`Dockerfile`](Dockerfile) builds one container with both servers, downloads fresh data and turns on read-only mode.
-Any host that builds a Dockerfile from GitHub should be able to run it. Give it at least 1 GB of memory, and redeploy to
-update the data. The container itself hasn't been built yet: its start command and read-only mode were tested on Windows.
+It has been built on Railway, and any host that builds a Dockerfile from GitHub should work. Give it at least 1 GB of
+memory, and redeploy to update the data.
 
 ## How the Lab scores a prediction
 
@@ -93,7 +94,7 @@ Lab picks by default:
 | Predicting | From | Model | Typical R² | Middle 95% of splits | Guessing did as well |
 |---|---|---|---|---|---|
 | Uninsured adults, U.S. counties | Suggested | Ridge | 0.53 | 0.11 to 0.70 | 1 of 200 |
-| Uninsured adults, U.S. counties | Suggested | Random forest | 0.58 | -0.21 to 0.72 | 0 of 20 |
+| Uninsured adults, U.S. counties | Suggested | Random forest | 0.57 | -0.21 to 0.73 | 0 of 20 |
 | Medicare Advantage share | Diabetes, obesity, inactivity, high blood pressure, smoking | Ridge | -0.01 | -0.63 to 0.20 | 64 of 200 |
 | Medicare payment per person | Its standardized version | Ridge | 0.80 | 0.57 to 0.91 | 0 of 200, but circular |
 

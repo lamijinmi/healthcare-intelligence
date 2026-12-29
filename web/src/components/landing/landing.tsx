@@ -84,7 +84,7 @@ function Compare({ noData }: { noData: boolean }) {
                   <CountyPicker label="First county" places={places} value={a} onPick={setFirst} />
                   <CountyPicker label="Second county" places={places} value={b} onPick={setSecond} />
                 </div>
-                <p className="mt-3 max-w-[26rem] text-caption md:max-w-none xl:max-w-[26rem]">{unpublishedStates(places.map((p) => p.state_abbr))}</p>
+                <p className="mt-3 max-w-[26rem] text-caption md:max-w-none xl:max-w-[26rem]">{unpublishedStates(places.map((p) => p.state_abbr), "diabetes")}</p>
               </>
             ) : counties.error ? (
               <p className="mt-6 max-w-[26rem] text-xl leading-snug">The county figures didn’t load. The box below says what to do.</p>

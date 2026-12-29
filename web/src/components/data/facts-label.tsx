@@ -67,6 +67,20 @@ const COUNTY_ROWS: [string, string][] = [
   ["TEETHLOST", "Lost all teeth (65+)"],
 ];
 
+/** "for 2023, or 2022 for short sleep": each CDC release takes a few measures from the year before. */
+function estimateYears(by: Map<string, ProfileRow>): string {
+  const rows: [string, string][] = [["DIABETES", "Diabetes"], ...COUNTY_ROWS];
+  const shown = rows.flatMap(([id, label]) => {
+    const r = by.get(id);
+    return r?.value == null ? [] : [{ label: label.toLowerCase(), year: r.year }];
+  });
+  if (!shown.length) return "";
+  const latest = Math.max(...shown.map((r) => r.year));
+  const older = shown.filter((r) => r.year !== latest);
+  if (!older[0]) return ` for ${latest}`;
+  return ` for ${latest}, or ${older[0].year} for ${new Intl.ListFormat("en-US").format(older.map((r) => r.label))}`;
+}
+
 export interface ProfileRow {
   measure_id: string;
   short_name: string;
@@ -106,7 +120,7 @@ export function CountyLabel({ fips, place, population }: { fips: string; place: 
       })}
     >
       <p>
-        * 100% means the same rate as the country. These are CDC&rsquo;s modeled estimates{diabetes ? ` for ${diabetes.year}` : ""}. They aren&rsquo;t adjusted for age, so places with older residents tend to run higher.
+        * 100% means the same rate as the country. These are CDC&rsquo;s modeled estimates{estimateYears(by)}. They aren&rsquo;t adjusted for age, so places with older residents tend to run higher.
         {diabetes?.low_ci != null ? ` The true diabetes rate is likely between ${fmtPct(diabetes.low_ci)} and ${fmtPct(diabetes.high_ci)}.` : ""}
       </p>
     </FactsLabel>

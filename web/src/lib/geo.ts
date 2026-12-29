@@ -33,8 +33,8 @@ export function geoName(abbr: string): string {
 }
 
 /** CDC skips whole states for some measures, so a chart of "all" counties has to say which ones it lacks. */
-export function unpublishedStates(published: Iterable<string>): string {
+export function unpublishedStates(published: Iterable<string>, measure = "this measure"): string {
   const have = new Set(published);
   const missing = STATES.filter((s) => !have.has(s.abbr)).map((s) => s.name);
-  return missing.length ? `CDC published no county estimates for ${new Intl.ListFormat("en-US", { type: "disjunction" }).format(missing)}.` : "";
+  return missing.length ? `CDC published no county estimates of ${measure} for ${new Intl.ListFormat("en-US", { type: "disjunction" }).format(missing)}.` : "";
 }

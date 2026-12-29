@@ -189,4 +189,18 @@ describe("CountyLabel", () => {
     expect(apiGet).toHaveBeenCalledWith("/api/places/profile", { county_fips: "13243", value_type: "CrdPrv" }, expect.anything());
     expect(screen.getByText(/aren.t adjusted for age/)).toBeInTheDocument();
   });
+
+  const row = (measure_id: string, year: number) => ({ measure_id, value: 20, low_ci: 18, high_ci: 22, us_value: 12, year });
+
+  it("names the measures that come from an earlier year", async () => {
+    vi.mocked(apiGet).mockResolvedValue({ data: [row("DIABETES", 2023), row("OBESITY", 2023), row("SLEEP", 2022), row("TEETHLOST", 2022)], meta: {} });
+    render(<CountyLabel fips="13113" place="Fayette, GA" population={123351} />);
+    expect(await screen.findByText(/estimates for 2023, or 2022 for short sleep and lost all teeth \(65\+\)\./)).toBeInTheDocument();
+  });
+
+  it("gives the right year where CDC published only the older measures", async () => {
+    vi.mocked(apiGet).mockResolvedValue({ data: [row("SLEEP", 2022), row("TEETHLOST", 2022)], meta: {} });
+    render(<CountyLabel fips="21067" place="Fayette, KY" population={320000} />);
+    expect(await screen.findByText(/estimates for 2022\./)).toBeInTheDocument();
+  });
 });

@@ -98,7 +98,7 @@ Target: WCAG 2.2 AA. It has not had an independent audit or a screen-reader pass
 
 - The navigation becomes a menu below `lg`. Search becomes an icon on phones.
 - Labels sit side by side down to tablets and stack on phones. The headline moves beside them only from `xl`; below that it gets squeezed. Wide tables scroll inside their own area.
-- `scripts/capture_web_screenshots.py` checks 1440, 834 and 390px for horizontal overflow.
+- `scripts/capture_web_screenshots.py` checks 1440, 1024, 834 and 390px for horizontal overflow.
 
 ## 9. Words
 

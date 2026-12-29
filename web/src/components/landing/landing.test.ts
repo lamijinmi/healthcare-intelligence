@@ -38,7 +38,9 @@ describe("unpublishedStates", () => {
   const all = STATES.map((s) => s.abbr);
 
   it("names the states with no published county", () => {
-    expect(unpublishedStates(all.filter((s) => s !== "KY" && s !== "PA"))).toBe("CDC published no county estimates for Kentucky or Pennsylvania.");
+    const published = all.filter((s) => s !== "KY" && s !== "PA");
+    expect(unpublishedStates(published)).toBe("CDC published no county estimates of this measure for Kentucky or Pennsylvania.");
+    expect(unpublishedStates(published, "diabetes")).toBe("CDC published no county estimates of diabetes for Kentucky or Pennsylvania.");
   });
 
   it("says nothing when every state is there", () => {
