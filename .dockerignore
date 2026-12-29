@@ -1,0 +1,16 @@
+.git
+.claude
+.env
+.env.*
+.venv
+**/__pycache__
+backups
+logs
+docs
+tests
+data/*.sqlite*
+data/raw
+data/clean
+data/mimic
+web/node_modules
+web/.next

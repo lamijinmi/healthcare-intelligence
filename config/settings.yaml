@@ -1,0 +1,98 @@
+# Healthcare Intelligence — non-secret configuration.
+# Secrets (API keys, tokens) belong in .env, never here.
+# Dataset IDs were verified against the live catalogs on 2026-10-16
+# (see the table in README.md). When an agency publishes a new release,
+# update the ID here and re-run `python -m scripts.ingest`.
+
+app:
+  title: "Healthcare Intelligence"
+  default_state: "GA"
+  cache_ttl_seconds: 3600
+
+storage:
+  database_url: "sqlite:///data/hci.sqlite"   # override with DATABASE_URL env var
+  raw_dir: "data/raw"
+  clean_dir: "data/clean"
+  reference_dir: "data/reference"
+
+http:
+  timeout_seconds: 60
+  max_retries: 4
+  backoff_base_seconds: 1.0
+  backoff_max_seconds: 30.0
+  min_interval_seconds: 0.25          # per-host politeness delay
+  user_agent: "HealthcareIntelligence/1.0 (public-health analytics; non-commercial research)"
+
+cdc:
+  domain: "data.cdc.gov"
+  page_size: 50000
+  places_county:
+    dataset_id: "swc5-untb"           # PLACES: Local Data for Better Health, County Data, 2025 release
+    release: "2025"
+  places_dictionary:
+    dataset_id: "m35w-spkz"           # PLACES and 500 Cities: Data Dictionary
+  cdi:
+    dataset_id: "hksd-2xuw"           # U.S. Chronic Disease Indicators
+    # BRFSS state-level indicators with consistent definitions across years
+    question_ids:
+      - DIA01    # Diabetes among adults
+      - NPW14    # Obesity among adults
+      - CVD01    # High blood pressure among adults (biennial)
+      - CVD03    # High cholesterol among adults who have been screened (biennial)
+      - NPW06    # No leisure-time physical activity among adults
+      - TOB04    # Current cigarette smoking among adults
+      - AST02    # Current asthma among adults
+      - COPD01   # COPD among adults
+      - MEN02    # Depression among adults
+      - MEN05    # Frequent mental distress among adults
+      - HEA01    # Fair or poor self-rated health
+      - HEA05    # 2 or more chronic conditions
+      - NMED09   # Lack of health insurance, adults 18-64
+      - NMED12   # Routine checkup within the past year
+      - ART01    # Arthritis among adults
+      - DIS01    # Any disability
+
+cms:
+  provider_data:
+    base_url: "https://data.cms.gov/provider-data/api/1"
+    page_size: 1500                   # API rejects limits above 1500
+    hospital_general: "xubh-q36u"     # Hospital General Information
+    measure_datasets:
+      complications_deaths: "ynj2-r877"   # Complications and Deaths - Hospital
+      unplanned_visits: "632h-zaca"       # Unplanned Hospital Visits - Hospital
+      spending_per_beneficiary: "rrqw-56er"  # Medicare Spending Per Beneficiary - Hospital
+      timely_care: "yv7e-xc69"            # Timely and Effective Care - Hospital (emergency wait time only)
+  data_api:
+    base_url: "https://data.cms.gov/data-api/v1"
+    page_size: 5000
+    geographic_variation: "6219697b-8f6c-4164-bed4-cd9317c58ebc"  # Medicare Geographic Variation - by National, State & County (latest)
+    inpatient_by_provider: "ee6fb1a5-39b9-46b3-a980-a7284551a732" # Medicare Inpatient Hospitals - by Provider (latest)
+
+clinicaltrials:
+  base_url: "https://clinicaltrials.gov/api/v2"
+  page_size: 500
+  max_records_per_search: 2000
+  search_cache_hours: 24
+  # Seed search run by `scripts.ingest` so the explorer has data on first launch.
+  seed_searches:
+    - condition: "diabetes"
+      state: "Georgia"
+    - condition: "hypertension"
+      state: "Georgia"
+    - condition: "obesity"
+      state: "Georgia"
+
+census:
+  tigerweb_county_url: "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/State_County/MapServer/1/query"
+  simplify_tolerance_degrees: 0.01
+
+assistant:
+  model: "claude-opus-5-5"
+  effort: "medium"          # low | medium | high | xhigh | max
+  max_tool_rounds: 6
+  # Server-side refusal fallback is enabled (fallbacks: "default"); see services/assistant.py
+
+mimic:
+  # Optional, credentialed dataset. Stays disabled unless HCI_ENABLE_MIMIC=true
+  # AND MIMIC_DATA_DIR points at a locally downloaded, authorized copy.
+  enabled: false

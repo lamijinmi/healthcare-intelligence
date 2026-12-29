@@ -1,0 +1,46 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.egg-info/
+
+# Secrets
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+.claude/settings.local.json
+
+# Credentialed / restricted data — never commit (PhysioNet DUA)
+**/mimic*/
+**/physionet*/
+*.db
+*.sqlite3
+
+# Local data (re-creatable via `python -m scripts.ingest`)
+data/*.sqlite
+data/*.sqlite-*
+data/raw/
+data/clean/
+data/reference/
+data/mimic/
+logs/
+
+# Web app (re-creatable via `npm ci` / `npm run build`)
+web/node_modules/
+web/.next/
+web/out/
+web/*.tsbuildinfo
+web/next-env.d.ts
+
+# Local backups and editor or tool settings
+backups/
+.claude/
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
