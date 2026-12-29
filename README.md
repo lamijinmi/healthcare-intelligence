@@ -10,7 +10,7 @@ Numbers like that are public, but they're spread across big government files. Th
 already know how to read. Pick two counties and compare them, then look up hospital ratings, Medicare spending and
 clinical trials. Every chart tells you where its numbers came from.
 
-![Two Georgia counties side by side, each drawn like a nutrition label](docs/screenshots/web/desktop/01_landing.png)
+![Health Facts labels for Clayton and Fayette counties, drawn like nutrition labels](docs/screenshots/web/clayton-fayette-labels.png)
 
 | Screen | What you can find out |
 |---|---|
