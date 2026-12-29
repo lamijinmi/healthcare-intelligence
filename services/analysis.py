@@ -1,12 +1,12 @@
 """Exploratory statistics for the Data Science Lab.
 
-Design rules (adapted from the K-Dense statistical-analysis / EDA skills):
+Rules, adapted from K-Dense's guides to statistics and data exploration:
 * report n, effect sizes and 95% CIs alongside p-values;
 * correct for multiple comparisons (Holm by default, Benjamini-Hochberg optional);
 * flag outliers, never delete them; never impute;
 * fit scalers/models on the training split only and compare against a baseline;
 * score models over many splits, because one split can land far from the typical score;
-* everything is labelled exploratory and associational — no causal claims.
+* label everything as exploratory, and never claim a cause.
 """
 
 from __future__ import annotations

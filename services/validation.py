@@ -1,7 +1,7 @@
 """Record-level validation and normalization helpers shared by every source.
 
-Rules (adapted from the K-Dense statistical/EDA skill guidance):
-* never impute — missing, suppressed, and "Not Available" values become NULL
+Rules, adapted from K-Dense's guides to statistics and data exploration:
+* never impute: missing, suppressed, and "Not Available" values become NULL
   and are counted, not filled;
 * outliers are flagged, never dropped;
 * duplicates are dropped only on the dataset's natural key, and counted.

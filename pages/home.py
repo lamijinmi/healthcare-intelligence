@@ -15,16 +15,15 @@ state = current_geo(da.settings().default_state)
 place = "the United States" if state == "US" else state_name(state)
 
 page_header(
-    "Public-health intelligence briefing",
+    "U.S. public health data",
     "Healthcare Intelligence",
-    "Chronic disease burden, hospital quality, Medicare spending and clinical research — built only on "
-    "official U.S. government open data, with every figure traceable to its source dataset.",
+    "Look up chronic disease, hospital quality, Medicare spending and clinical trials. The numbers come from "
+    "CDC, CMS and ClinicalTrials.gov, and each one names its source.",
 )
 
 if not da.has_data():
     empty_state(
-        "No data has been loaded yet. The dashboards show only real records, so the first step is to pull "
-        "the public datasets from CDC, CMS and ClinicalTrials.gov.",
+        "There's no data here yet. Start by downloading the public datasets from CDC, CMS and ClinicalTrials.gov.",
         "Click below (about 5–8 minutes), or run `python -m scripts.ingest` in a terminal.",
     )
     if st.button("Load public datasets now", type="primary", icon=":material/cloud_download:"):

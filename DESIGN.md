@@ -106,12 +106,12 @@ Target: WCAG 2.2 AA. It has not had an independent audit or a screen-reader pass
 - Buttons name the action: "Search ClinicalTrials.gov", "Start refresh".
 - If two estimates overlap, say the gap may not be real.
 - Use "points" for differences between percentages. Write "likely range" before "95% CI".
-- No em dashes, slogans, "not X, it's Y", or words that praise the product.
+- Keep it plain. No slogans, and no words that praise the product.
 - Errors say what happened and what to do next.
 - Independent cities are marked "(city)", so Baltimore city and Baltimore County stay distinct.
 
 ## 10. Known gaps
 
 - Light theme only.
-- The AI assistant has an API and a Streamlit screen but no web screen.
+- Asking questions about the data works in the API and the Streamlit version, but has no web screen.
 - Trial maps count studies per state and don't plot individual sites.
