@@ -69,7 +69,8 @@ Everything in `.env` is optional. Copy `.env.example` if you want to change some
 
 The [`Dockerfile`](Dockerfile) builds one container with both servers, downloads fresh data and turns on read-only mode.
 It has been built on Railway, and any host that builds a Dockerfile from GitHub should work. Give it at least 1 GB of
-memory, and redeploy to update the data. On Railway, `railway.json` keeps the old version up until the new one answers.
+memory, and redeploy to update the data. Expect a few seconds of errors while
+Railway switches to the new version.
 
 ## How the Lab scores a prediction
 
