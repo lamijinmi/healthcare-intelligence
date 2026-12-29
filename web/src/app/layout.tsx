@@ -7,6 +7,8 @@ import "./globals.css";
 const publicSans = Public_Sans({ subsets: ["latin"], variable: "--font-public-sans", display: "swap" });
 
 export const metadata: Metadata = {
+  // Link previews need a full address for opengraph-image.png.
+  metadataBase: new URL("https://healthcare-intelligence-production.up.railway.app"),
   title: { default: "Healthcare Intelligence", template: "%s · Healthcare Intelligence" },
   description: "Compare any two U.S. counties on diabetes, smoking, insurance and more, using the numbers CDC, CMS and ClinicalTrials.gov publish.",
 };
