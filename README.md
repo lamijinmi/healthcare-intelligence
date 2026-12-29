@@ -1,5 +1,7 @@
 # Healthcare Intelligence
 
+**[Open the live site](https://healthcare-intelligence-production.up.railway.app)**
+
 Compare any two U.S. counties on diabetes, smoking, insurance and more, then look into hospital ratings, Medicare
 spending and clinical trials. The data comes from CDC, CMS and ClinicalTrials.gov, and each chart names its dataset and
 when the agency last updated it. If a source is down, the app keeps the last good copy and says so.
